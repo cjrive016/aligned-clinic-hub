@@ -73,6 +73,7 @@ var TABLES = {
   Notes:    ['id', 'wall', 'text', 'color', 'fromUser', 'fromName', 'createdAt', 'seenAt', 'done', 'doneAt', 'doneBy', 'groupId', 'walls', 'deleted', 'deletedAt', 'deletedBy', 'editedAt', 'authorFlag', 'urgent', 'ackAt', 'remindedAt', 'firstSeenAt', 'hiddenFor'],
   NoteComments: ['id', 'noteKey', 'text', 'byUser', 'byName', 'at', 'kind', 'img'],
   Events:   ['id', 'date', 'endDate', 'kind', 'title', 'time', 'notes', 'byUser', 'byName', 'createdAt', 'updatedAt'],
+  Contacts: ['id', 'name', 'category', 'contact', 'phone', 'fax', 'email', 'address', 'website', 'notes', 'addedBy', 'addedAt', 'updatedBy', 'updatedAt'],
   QC:       ['id', 'loggedAt', 'test', 'lot', 'expiration', 'reason', 'posControl', 'negControl', 'result', 'byName', 'by', 'notes', 'voided', 'voidReason', 'voidedBy']
 };
 var KEYS = { Users: 'username' };
@@ -208,6 +209,8 @@ var ACTIONS = {
   qcDelete:         { fn: a_qcDelete_, write: true, admin: true },
 
   medSave:          { fn: a_medSave_, write: true },
+  contactSave:      { fn: a_contactSave_, write: true },
+  contactDelete:    { fn: a_contactDelete_, write: true },
   noteAdd:          { fn: a_noteAdd_, write: true },
   noteDone:         { fn: a_noteDone_, write: true },
   noteDelete:       { fn: a_noteDelete_, write: true },
@@ -262,6 +265,7 @@ function a_bootstrap_(me) {
     quotes: clean_(rows_('Quotes')),
     qc: clean_(rows_('QC')),
     meds: clean_(rows_('Meds')),
+    contacts: clean_(rows_('Contacts')),
     events: clean_(rows_('Events')),
     calLog: calLog_().items,
     calColors: calColors_(),
@@ -777,6 +781,38 @@ function ndc11Of_(ndc) {
   if (a.length + b.length + c.length !== 10) return '';
   return ('00000' + a).slice(-5) + '-' + ('0000' + b).slice(-4) + '-' + ('00' + c).slice(-2);
 }
+/* =====================================================================
+   DIRECTORY — phone, fax, email for offices, pharmacies, labs, vendors…
+   Anyone can add or edit. Whoever added an entry (or an admin) can delete it.
+   ===================================================================== */
+function a_contactSave_(me, p) {
+  var name = str_(p.name).slice(0, 120);
+  if (!name) throw userErr_('Please enter a name for this contact.');
+  var f = function (k, n) { return str_(p[k]).slice(0, n || 200); };
+  var rec = { name: name, category: f('category', 60), contact: f('contact', 120), phone: f('phone', 120), fax: f('fax', 120),
+              email: f('email', 200), address: f('address', 300), website: f('website', 300), notes: f('notes', 1000),
+              updatedBy: me.name, updatedAt: nowIso_() };
+  if (rec.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(rec.email)) throw userErr_('That email address does not look right.');
+  if (!rec.phone && !rec.fax && !rec.email && !rec.address && !rec.website) throw userErr_('Add at least a phone, fax, email, address or website.');
+  if (p.id) {
+    if (!find_('Contacts', p.id)) throw userErr_('That entry was deleted. Refresh the page.');
+    update_('Contacts', p.id, rec);
+  } else {
+    var dup = rows_('Contacts').filter(function (x) { return x.name.toLowerCase() === name.toLowerCase() && (x.category || '').toLowerCase() === rec.category.toLowerCase(); })[0];
+    if (dup) throw userErr_('"' + name + '" is already in the directory. Edit that entry instead.');
+    rec.id = uid_(); rec.addedBy = me.name; rec.addedAt = nowIso_();
+    insert_('Contacts', rec);
+  }
+  return { contacts: clean_(rows_('Contacts')) };
+}
+function a_contactDelete_(me, p) {
+  var x = find_('Contacts', p.id);
+  if (!x) return { contacts: clean_(rows_('Contacts')) };
+  if (me.role !== 'admin' && x.addedBy !== me.name) throw userErr_('Only the person who added this entry, or an admin, can delete it. You can still edit it.');
+  remove_('Contacts', x.id);
+  return { contacts: clean_(rows_('Contacts')) };
+}
+
 function a_medSave_(me, p) {
   var name = str_(p.name), ndc = str_(p.ndc), ndc11 = str_(p.ndc11), lot = str_(p.lot), exp = str_(p.expiration);
   var digits = function (v) { return v.replace(/\D/g, '').length; };

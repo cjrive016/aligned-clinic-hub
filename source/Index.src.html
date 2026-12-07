@@ -76,6 +76,24 @@
   .sticky .nmeta{ font-size:12px; color:#555; }
   .sticky .nact{ display:flex; gap:6px; flex-wrap:wrap; }
   .sticky .nact button{ font-size:12px; padding:4px 9px; border-radius:7px; border:1px solid rgba(0,0,0,.15); background:rgba(255,255,255,.65); cursor:pointer; font-weight:650; }
+  .dirsearch input{ font-size:16px; padding:12px 14px; border-radius:12px; }
+  .dirchips{ display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 16px; }
+  .dirchips button{ border:1px solid var(--line-strong); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:600; cursor:pointer; }
+  .dirchips button.on{ background:var(--brand); border-color:var(--brand); color:#fff; }
+  .dirchips button .n{ opacity:.7; font-weight:500; margin-left:4px; }
+  .dirgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:12px; }
+  .dircard{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:6px; }
+  .dircard h3{ margin:0; font-size:16px; }
+  .dircard .dcat{ display:inline-block; font-size:11px; font-weight:700; letter-spacing:.3px; text-transform:uppercase; color:var(--brand-dark); background:var(--brand-soft); border-radius:6px; padding:2px 7px; margin-left:6px; vertical-align:2px; }
+  .dircard .drow{ display:grid; grid-template-columns:62px 1fr; gap:8px; font-size:14px; align-items:baseline; }
+  .dircard .drow .k{ color:var(--ink-faint); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.3px; }
+  .dircard .drow a{ color:var(--brand-dark); text-decoration:none; font-variant-numeric:tabular-nums; }
+  .dircard .drow a:hover{ text-decoration:underline; }
+  .dircard .drow .cp{ border:0; background:none; color:var(--ink-faint); cursor:pointer; font-size:12px; padding:0 4px; }
+  .dircard .dnotes{ font-size:13px; color:var(--ink-soft); white-space:pre-wrap; border-top:1px dashed var(--line); padding-top:6px; }
+  .dircard .dfoot{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:auto; padding-top:6px; font-size:12px; color:var(--ink-faint); }
+  .dircard .dfoot > span:last-child{ display:flex; gap:6px; flex-shrink:0; }
+  .dircard mark{ background:#FFF1A8; color:inherit; border-radius:3px; padding:0 1px; }
   .sticky .cmtflag{ position:absolute; top:-9px; left:10px; background:#E02424; color:#fff; font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; letter-spacing:.3px; box-shadow:0 1px 3px rgba(0,0,0,.25); cursor:pointer; }
   .sticky .nact .cmtnew{ display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; border-radius:999px; background:#E02424; color:#fff; font-size:11px; font-weight:800; line-height:18px; text-align:center; }
   .sticky .newflag{ position:absolute; top:-9px; right:10px; background:var(--flag); color:#fff; font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; letter-spacing:.4px; }
@@ -495,6 +513,9 @@
     <button data-tab="pricing" onclick="showTab('pricing')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>
       GLP Pricing</button>
+    <button data-tab="directory" onclick="showTab('directory')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><circle cx="12" cy="8.5" r="2.2"/><path d="M8.5 14c.6-1.6 2-2.4 3.5-2.4s2.9.8 3.5 2.4"/></svg>
+      Directory</button>
     <button data-tab="notes" onclick="showTab('notes')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3z"/><path d="M15 3v6h6"/></svg>
       Sticky Notes <span class="badge zero" id="noteBadge">0</span></button>
@@ -771,6 +792,21 @@
       <div id="priceAdminBtns"></div></div>
     <div id="priceGroups"></div>
     <div class="pricenote" id="priceNote"></div>
+  </section>
+
+  <section id="tab-directory" class="tab">
+    <div class="section-title" style="margin-top:0">
+      <h2>Directory</h2>
+      <div class="toolbar" style="margin:0">
+        <button class="btn btn-primary btn-sm" onclick="contactForm()">+ Add contact</button>
+        <button class="btn btn-white btn-sm" onclick="exportContactsCSV()">Export CSV</button>
+      </div>
+    </div>
+    <div class="dirsearch">
+      <input type="search" id="dirSearch" placeholder="Search name, phone, fax, email, notes…" oninput="renderDirectory()" autocomplete="off">
+    </div>
+    <div class="dirchips" id="dirChips"></div>
+    <div class="dirgrid" id="dirGrid"></div>
   </section>
 
   <section id="tab-notes" class="tab">
@@ -1101,6 +1137,7 @@ function renderAll(){
   renderSupplies();
   renderQC();
   renderMeds();
+  renderDirectory();
   renderCalendar();
   renderPricing();
   renderNotes();
@@ -2627,6 +2664,82 @@ function exportQCCSV(){
   downloadCSV(rows, 'clia-qc-log' + ($('qcMonth').value ? '-' + $('qcMonth').value : '') + '.csv');
 }
 
+/* =========================================================
+   DIRECTORY — anyone can add or edit; search everything
+   ========================================================= */
+const DIR_CATS = ['Pharmacy','Lab','Hospital','Specialist','Imaging','Insurance','Vendor / Supplier','Other'];
+function dirCategories(){ return [...new Set(DIR_CATS.concat((D.contacts || []).map(c => c.category).filter(Boolean)))]; }
+function hl(text, q){
+  const s = esc(text || ''); if(!q) return s;
+  const words = q.split(/\s+/).filter(w => w.length > 1).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return words.length ? s.replace(new RegExp('(' + words.join('|') + ')', 'gi'), '<mark>$1</mark>') : s;
+}
+function renderDirectory(){
+  const list = D.contacts || [];
+  const raw = ($('dirSearch').value || '').trim().toLowerCase();
+  const digits = raw.replace(/\D/g, '');
+  const words = raw.split(/\s+/).filter(Boolean);
+  const cat = ui.dirCat || '';
+  const hay = c => [c.name, c.category, c.contact, c.phone, c.fax, c.email, c.address, c.website, c.notes].join(' ').toLowerCase();
+  const nums = c => [c.phone, c.fax].join(' ').replace(/\D/g, '');
+  const match = c => !raw || words.every(w => hay(c).includes(w)) || (digits.length >= 3 && nums(c).includes(digits));
+  const inCat = list.filter(match);
+  const counts = {}; inCat.forEach(c => { const k = c.category || 'Other'; counts[k] = (counts[k] || 0) + 1; });
+  const used = Object.keys(counts).sort((a,b) => a.localeCompare(b));
+  if(cat && !used.includes(cat)) ui.dirCat = '';
+  $('dirChips').innerHTML = list.length ? '<button class="' + (!ui.dirCat ? 'on' : '') + '" onclick="ui.dirCat=\'\'; renderDirectory()">All<span class="n">' + inCat.length + '</span></button>'
+    + used.map(k => '<button class="' + (ui.dirCat === k ? 'on' : '') + '" onclick="ui.dirCat=' + esc(JSON.stringify(k)) + '; renderDirectory()">' + esc(k) + '<span class="n">' + counts[k] + '</span></button>').join('') : '';
+  const rows = inCat.filter(c => !ui.dirCat || (c.category || 'Other') === ui.dirCat).sort((a,b) => a.name.localeCompare(b.name));
+  const me = D.me.name, admin = isAdmin();
+  const tel = v => '<a href="tel:' + esc(String(v).replace(/[^\d+]/g, '')) + '">' + hl(v, raw) + '</a>';
+  const row = (k, v, html, copy) => v ? '<div class="drow"><span class="k">' + k + '</span><span>' + html + (copy ? '<button class="cp" title="Copy" onclick="copyText(' + esc(JSON.stringify(v)) + ')">⧉</button>' : '') + '</span></div>' : '';
+  $('dirGrid').innerHTML = rows.length ? rows.map(c => '<div class="dircard">'
+      + '<h3>' + hl(c.name, raw) + (c.category ? '<span class="dcat">' + esc(c.category) + '</span>' : '') + '</h3>'
+      + row('Contact', c.contact, hl(c.contact, raw))
+      + row('Phone', c.phone, tel(c.phone), true)
+      + row('Fax', c.fax, '<span style="font-variant-numeric:tabular-nums">' + hl(c.fax, raw) + '</span>', true)
+      + row('Email', c.email, '<a href="mailto:' + esc(c.email) + '">' + hl(c.email, raw) + '</a>', true)
+      + row('Address', c.address, hl(c.address, raw))
+      + row('Website', c.website, '<a href="' + esc(/^https?:\/\//i.test(c.website) ? c.website : 'https://' + c.website) + '" target="_blank" rel="noopener">' + hl(c.website, raw) + '</a>')
+      + (c.notes ? '<div class="dnotes">' + hl(c.notes, raw) + '</div>' : '')
+      + '<div class="dfoot"><span>' + esc(c.updatedBy ? 'Updated by ' + c.updatedBy + ' · ' + fmtDate(c.updatedAt) : '') + '</span><span>'
+      + '<button class="btn btn-quiet btn-sm" onclick="contactForm(\'' + c.id + '\')">Edit</button>'
+      + (admin || c.addedBy === me ? '<button class="btn btn-white btn-sm" onclick="contactDelete(\'' + c.id + '\')">Delete</button>' : '')
+      + '</span></div></div>').join('')
+    : '<div class="emptymsg">' + (list.length ? 'Nothing matches "' + esc(raw) + '".' : 'The directory is empty — press “+ Add contact” to add the first one.') + '</div>';
+}
+function copyText(v){ try { navigator.clipboard.writeText(v); toast('Copied ' + v); } catch(e){ toast(v); } }
+async function contactForm(id){
+  const c = id ? (D.contacts || []).find(x => x.id === id) : {};
+  if(id && !c) return;
+  const r = await ask({ title: id ? 'Edit — ' + c.name : 'Add to the directory', okText: id ? 'Save changes' : 'Add contact',
+    fields:[
+      { id:'name', label:'Name (office, pharmacy, company, person)', value: c.name || '', required:true, placeholder:'e.g. Murray-Calloway Lab' },
+      { id:'category', label:'Type', type:'select', value: c.category || '', options: [{ value:'', label:'— pick one —' }].concat(dirCategories().map(k => ({ value:k, label:k }))) },
+      { id:'contact', label:'Contact person (optional)', value: c.contact || '', placeholder:'e.g. Amy at the front desk' },
+      { id:'phone', label:'Phone', value: c.phone || '', placeholder:'(270) 555-1234' },
+      { id:'fax', label:'Fax', value: c.fax || '', placeholder:'(270) 555-1235' },
+      { id:'email', label:'Email (optional)', value: c.email || '' },
+      { id:'address', label:'Address (optional)', value: c.address || '' },
+      { id:'website', label:'Website / portal (optional)', value: c.website || '' },
+      { id:'notes', label:'Notes (optional)', type:'textarea', value: c.notes || '', placeholder:'Hours, account #, who to ask for, best way to send referrals…' }
+    ] });
+  if(!r) return;
+  if(!r.phone && !r.fax && !r.email && !r.address && !r.website){ toast('Add at least a phone, fax, email, address or website.', true); return contactForm(id); }
+  const res = await act('contactSave', Object.assign({ id: id || '' }, r), id ? 'Saved.' : 'Added to the directory.');
+  if(res){ D.contacts = res.contacts; renderDirectory(); }
+}
+async function contactDelete(id){
+  const c = (D.contacts || []).find(x => x.id === id); if(!c) return;
+  if(!await confirmBox('Delete ' + c.name + '?', 'This takes it out of the directory for everyone.', 'Delete', true)) return;
+  const res = await act('contactDelete', { id }, 'Deleted.');
+  if(res){ D.contacts = res.contacts; renderDirectory(); }
+}
+function exportContactsCSV(){
+  const rows = [['Name','Type','Contact','Phone','Fax','Email','Address','Website','Notes']];
+  (D.contacts || []).slice().sort((a,b) => a.name.localeCompare(b.name)).forEach(c => rows.push([c.name, c.category, c.contact, c.phone, c.fax, c.email, c.address, c.website, c.notes]));
+  downloadCSV(rows, 'aligned-directory.csv');
+}
 /* =========================================================
    NDC / LOT
    ========================================================= */
