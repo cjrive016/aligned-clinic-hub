@@ -2691,7 +2691,11 @@ function renderDirectory(){
     + used.map(k => '<button class="' + (ui.dirCat === k ? 'on' : '') + '" onclick="ui.dirCat=' + esc(JSON.stringify(k)) + '; renderDirectory()">' + esc(k) + '<span class="n">' + counts[k] + '</span></button>').join('') : '';
   const rows = inCat.filter(c => !ui.dirCat || (c.category || 'Other') === ui.dirCat).sort((a,b) => a.name.localeCompare(b.name));
   const me = D.me.name, admin = isAdmin();
-  const tel = v => '<a href="tel:' + esc(String(v).replace(/[^\d+]/g, '')) + '">' + hl(v, raw) + '</a>';
+  // "270-762-1220 / 1221, 270-…" → each number clickable (dials the first one of a "/" pair); "Ext. 1517" stays plain text
+  const tel = v => String(v).split(/,\s*/).map(part => {
+    const d = part.split('/')[0].replace(/[^\d+]/g, '');
+    return d.replace(/\D/g, '').length >= 10 ? '<a href="tel:' + esc(d) + '">' + hl(part, raw) + '</a>' : hl(part, raw);
+  }).join(', ');
   const row = (k, v, html, copy) => v ? '<div class="drow"><span class="k">' + k + '</span><span>' + html + (copy ? '<button class="cp" title="Copy" onclick="copyText(' + esc(JSON.stringify(v)) + ')">⧉</button>' : '') + '</span></div>' : '';
   $('dirGrid').innerHTML = rows.length ? rows.map(c => '<div class="dircard">'
       + '<h3>' + hl(c.name, raw) + (c.category ? '<span class="dcat">' + esc(c.category) + '</span>' : '') + '</h3>'
