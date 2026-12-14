@@ -1707,9 +1707,20 @@ function calForm(e, date){
     { id:'notes', label:'Notes (optional)', type:'textarea', value: e ? e.notes : '', placeholder:'e.g. Bringing Mexican food, needs the break room' }
   ];
 }
+/* Staff can't add anything 3 days out or less (on the 20th, the 23rd is too soon). Admins can. */
+const CAL_MIN_NOTICE_DAYS = 4;
+function calTooSoon(ymd){ return !isAdmin() && Math.round((parseYmd(ymd) - parseYmd(D.today)) / 864e5) < CAL_MIN_NOTICE_DAYS; }
+function calEarliest(){ const d = parseYmd(D.today); d.setDate(d.getDate() + CAL_MIN_NOTICE_DAYS); return ymdOf(d); }
+async function calShortNotice(ymd){
+  await ask({ title:'Short notice — please ask in person', okText:'OK', noCancel:true,
+    message: parseYmd(ymd).toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' }) + ' is 3 days out or less, so it can\'t be added to the calendar.\n\nThis is short notice: you must ask off in person.\n\nThe soonest date you can add is ' + parseYmd(calEarliest()).toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' }) + '.',
+    fields: [] });
+}
 async function calAdd(date){
-  const r = await ask({ title:'Add to calendar', message:'Days off show with your name. Only you (or an admin) can change or delete it later.', okText:'Add', fields: calForm(null, date) });
+  if(date && calTooSoon(date)){ await calShortNotice(date); return; }
+  const r = await ask({ title:'Add to calendar', message:'Days off show with your name. Only you (or an admin) can change or delete it later.' + (isAdmin() ? '' : '\nAnything 3 days out or less must be asked off in person.'), okText:'Add', fields: calForm(null, date || (isAdmin() ? '' : calEarliest())) });
   if(!r) return;
+  if(calTooSoon(r.date)){ await calShortNotice(r.date); return; }
   const res = await act('eventSave', r, 'Added to the calendar.');
   if(res){ D.events = res.events; if(res.calLog) D.calLog = res.calLog; if(r.date) ui.calMonth = r.date.slice(0, 7); renderCalendar(); }
 }
@@ -1717,6 +1728,7 @@ async function calEdit(id){
   const e = (D.events || []).find(x => x.id === id); if(!e || !canEditEv(e)) return;
   const r = await ask({ title:'Edit calendar entry', okText:'Save', message: addedLine(e), fields: calForm(e) });
   if(!r) return;
+  if(r.date !== e.date && calTooSoon(r.date)){ await calShortNotice(r.date); return; }
   r.id = id;
   const res = await act('eventSave', r, 'Saved.');
   if(res){ D.events = res.events; if(res.calLog) D.calLog = res.calLog; renderCalendar(); }

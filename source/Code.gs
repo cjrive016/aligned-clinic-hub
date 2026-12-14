@@ -1242,6 +1242,13 @@ function a_calColor_(me, p) {
   return { calColors: map };
 }
 function isYmd_(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+/** Staff can't put anything on the calendar 3 days or less ahead (e.g. on the 20th, the 23rd is too soon). Admins can. */
+var CAL_MIN_NOTICE_DAYS = 4;
+var CAL_SHORT_NOTICE = 'This is short notice. Anything 3 days out or less must be asked off in person — it can\'t be added to the calendar.';
+function daysFromToday_(ymd) {
+  var t = ymd_(new Date()), a = ymd.split('-'), b = t.split('-');
+  return Math.round((Date.UTC(+a[0], a[1] - 1, +a[2]) - Date.UTC(+b[0], b[1] - 1, +b[2])) / 864e5);
+}
 function a_eventSave_(me, p) {
   var kind = EVENT_KINDS.indexOf(p.kind) >= 0 ? p.kind : 'other';
   var date = str_(p.date), endDate = str_(p.endDate);
@@ -1252,6 +1259,8 @@ function a_eventSave_(me, p) {
   var title = str_(p.title).slice(0, 120);
   if (!title && kind !== 'off') throw userErr_(kind === 'rep' ? 'Enter the rep or company name.' : 'Enter what it is.');
   var fields = { date: date, endDate: endDate, kind: kind, title: title, time: str_(p.time).slice(0, 40), notes: str_(p.notes).slice(0, 500), updatedAt: nowIso_() };
+  var old = p.id ? find_('Events', p.id) : null;
+  if (me.role !== 'admin' && (!old || old.date !== date) && daysFromToday_(date) < CAL_MIN_NOTICE_DAYS) throw userErr_(CAL_SHORT_NOTICE);
   if (p.id) {
     var ev = find_('Events', p.id);
     if (!ev) throw userErr_('That calendar entry was removed. Refresh the page.');
