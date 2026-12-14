@@ -823,6 +823,11 @@
     </div>
     <div class="wallhead"><h2 id="wallTitle" style="margin:0">My wall</h2></div>
     <div class="muted" id="wallHint" style="margin:-6px 0 14px"></div>
+    <div id="noteSearchWrap" class="hidden" style="margin:-4px 0 14px">
+      <input type="search" id="noteSearch" list="noteSearchPeople" autocomplete="off" placeholder="Search by person (e.g. Erica) or words in the note or comments…" oninput="renderNotes()" style="font-size:15px;padding:10px 12px">
+      <datalist id="noteSearchPeople"></datalist>
+      <div class="muted" id="noteSearchInfo" style="margin-top:6px;font-size:13px"></div>
+    </div>
     <div class="notegrid" id="noteGrid"></div>
     <div id="sentWrap">
       <div class="wallhead" style="margin-top:26px"><h2 style="margin:0">Notes I left for others</h2></div>
@@ -1355,8 +1360,28 @@ function renderNotes(){
       + '</div>';
   };
   let list = ui.noteView === 'mine' ? mineList : ui.noteView === 'all' ? allList : archList;
+  // admin search: every note a person is part of (on their wall, wrote it, commented, finished it), open AND finished
+  const showSearch = admin && (ui.noteView === 'all' || ui.noteView === 'archive');
+  $('noteSearchWrap').classList.toggle('hidden', !showSearch);
+  const sq = showSearch ? ($('noteSearch').value || '').trim().toLowerCase() : '';
+  if(showSearch) $('noteSearchPeople').innerHTML = users.map(u => '<option value="' + esc(u.name) + '">').join('');
+  if(sq){
+    const words = sq.split(/\s+/);
+    const hay = n => {
+      const grp = notes.filter(x => noteKey(x) === noteKey(n));
+      const cs = (D.noteComments || []).filter(c => c.noteKey === noteKey(n));
+      return [n.text, n.fromName, userName(n.fromUser)]
+        .concat(grp.map(x => userName(x.wall)), grp.map(x => x.doneBy || ''), cs.map(c => c.byName + ' ' + c.text))
+        .join(' ').toLowerCase();
+    };
+    const pool = ui.noteView === 'archive' ? archList : dedupe(notes.slice().sort((a,b) => noteArchived(a) - noteArchived(b)));   // show a copy that's still open when there is one
+    list = dedupe(pool.filter(n => words.every(w => hay(n).includes(w))));
+    const openN = list.filter(n => !allClosed(n)).length;
+    $('noteSearchInfo').textContent = list.length + ' note' + (list.length === 1 ? '' : 's') + ' found' + (ui.noteView === 'all' ? ' — ' + openN + ' still open, ' + (list.length - openN) + ' finished (open ones first)' : '') + '.';
+  } else if(showSearch) $('noteSearchInfo').textContent = '';
   list = list.slice().sort((a,b) => {
     const ka = ui.noteView === 'archive' ? (a.deletedAt || a.doneAt) : a.createdAt, kb = ui.noteView === 'archive' ? (b.deletedAt || b.doneAt) : b.createdAt;
+    if(sq && allClosed(a) !== allClosed(b)) return allClosed(a) ? 1 : -1;   // search: open notes first
     if(ui.noteView !== 'archive' && !!a.urgent !== !!b.urgent) return a.urgent ? -1 : 1;   // urgent first
     if(ui.noteView !== 'archive' && !!unreadComments(a) !== !!unreadComments(b)) return unreadComments(a) ? -1 : 1;   // then new comments
     return ka < kb ? 1 : -1; });
