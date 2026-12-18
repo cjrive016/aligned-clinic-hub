@@ -50,10 +50,11 @@
   .avatar{ width:32px; height:32px; border-radius:50%; background:var(--brand-soft); color:var(--brand-dark); font-weight:800; display:flex; align-items:center; justify-content:center; font-size:13px; }
   .who .nm{ font-weight:700; font-size:13.5px; line-height:1.1; }
   .who .rl{ font-size:11.5px; color:var(--ink-soft); }
-  nav{ max-width:1120px; margin:0 auto; padding:8px 20px 0; display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; }
+  nav{ max-width:1260px; margin:0 auto; padding:8px 20px 0; display:flex; gap:2px; overflow-x:auto; scrollbar-width:none; }
   nav::-webkit-scrollbar{ display:none; }
-  nav button{ appearance:none; border:0; background:transparent; cursor:pointer; color:var(--ink-soft); font-weight:600; font-size:14.5px; padding:11px 16px 13px; border-bottom:3px solid transparent; white-space:nowrap; display:flex; align-items:center; gap:7px; }
-  nav button svg{ width:17px; height:17px; }
+  nav button{ appearance:none; border:0; background:transparent; cursor:pointer; color:var(--ink-soft); font-weight:600; font-size:14px; padding:11px 11px 13px; border-bottom:3px solid transparent; white-space:nowrap; display:flex; align-items:center; gap:7px; }
+  nav button svg{ width:16px; height:16px; }
+  @media (min-width:900px){ nav{ flex-wrap:wrap; justify-content:center; } }   /* never hide a tab off the edge on a computer */
   nav button:hover{ color:var(--brand); }
   nav button.active{ color:var(--brand); border-bottom-color:var(--brand); }
   .badge{ display:inline-block; min-width:20px; padding:1px 7px; background:var(--flag); color:#fff; border-radius:999px; font-size:12px; font-weight:800; text-align:center; line-height:1.5; }
@@ -76,6 +77,17 @@
   .sticky .nmeta{ font-size:12px; color:#555; }
   .sticky .nact{ display:flex; gap:6px; flex-wrap:wrap; }
   .sticky .nact button{ font-size:12px; padding:4px 9px; border-radius:7px; border:1px solid rgba(0,0,0,.15); background:rgba(255,255,255,.65); cursor:pointer; font-weight:650; }
+  .lablist{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+  .labcard{ display:flex; align-items:center; gap:14px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .labcard .lic{ flex:0 0 42px; height:42px; border-radius:10px; background:var(--brand-soft); color:var(--brand-dark); display:grid; place-items:center; }
+  .labcard .lic svg{ width:22px; height:22px; }
+  .labcard .lmain{ flex:1; min-width:0; }
+  .labcard .lmain a.lt{ font-size:17px; font-weight:700; color:var(--brand-dark); text-decoration:none; }
+  .labcard .lmain a.lt:hover{ text-decoration:underline; }
+  .labcard .lurl{ font-size:12px; color:var(--ink-faint); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .labcard .ldesc{ font-size:14px; color:var(--ink-soft); margin-top:3px; }
+  .labcard .lbtns{ display:flex; gap:6px; flex-shrink:0; align-items:center; }
+  @media (max-width:640px){ .labcard{ flex-wrap:wrap; } .labcard .lbtns{ width:100%; } }
   .dirsearch input{ font-size:16px; padding:12px 14px; border-radius:12px; }
   .dirchips{ display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 16px; }
   .dirchips button{ border:1px solid var(--line-strong); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:5px 12px; font-size:13px; font-weight:600; cursor:pointer; }
@@ -513,6 +525,9 @@
     <button data-tab="pricing" onclick="showTab('pricing')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>
       GLP Pricing</button>
+    <button data-tab="lablinks" onclick="showTab('lablinks')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      Lab Links</button>
     <button data-tab="directory" onclick="showTab('directory')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><circle cx="12" cy="8.5" r="2.2"/><path d="M8.5 14c.6-1.6 2-2.4 3.5-2.4s2.9.8 3.5 2.4"/></svg>
       Directory</button>
@@ -792,6 +807,16 @@
       <div id="priceAdminBtns"></div></div>
     <div id="priceGroups"></div>
     <div class="pricenote" id="priceNote"></div>
+  </section>
+
+  <section id="tab-lablinks" class="tab">
+    <div class="section-title" style="margin-top:0">
+      <h2>Lab Links</h2>
+      <div class="toolbar" style="margin:0"><button class="btn btn-primary btn-sm" onclick="labLinkForm()">+ Add link</button></div>
+    </div>
+    <div class="muted" style="margin:-4px 0 12px">Test menus and lab websites. Click a link to open it in a new tab and look up what you need.</div>
+    <div class="dirsearch"><input type="search" id="labSearch" placeholder="Search links…" oninput="renderLabLinks()" autocomplete="off"></div>
+    <div class="lablist" id="labList"></div>
   </section>
 
   <section id="tab-directory" class="tab">
@@ -1143,6 +1168,7 @@ function renderAll(){
   renderQC();
   renderMeds();
   renderDirectory();
+  renderLabLinks();
   renderCalendar();
   renderPricing();
   renderNotes();
@@ -2701,6 +2727,44 @@ function exportQCCSV(){
   downloadCSV(rows, 'clia-qc-log' + ($('qcMonth').value ? '-' + $('qcMonth').value : '') + '.csv');
 }
 
+/* =========================================================
+   LAB LINKS
+   ========================================================= */
+const LINK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.6 18.4A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.4-2.6L14 9.5V3"/><path d="M7.5 15h9"/></svg>';
+function renderLabLinks(){
+  const list = (D.labLinks || []).slice().sort((a,b) => a.title.localeCompare(b.title));
+  const q = ($('labSearch').value || '').trim().toLowerCase();
+  const rows = list.filter(l => !q || q.split(/\s+/).every(w => (l.title + ' ' + l.description + ' ' + l.url).toLowerCase().includes(w)));
+  const admin = isAdmin(), me = D.me.name;
+  $('labList').innerHTML = rows.length ? rows.map(l => '<div class="labcard"><div class="lic">' + LINK_SVG + '</div><div class="lmain">'
+      + '<a class="lt" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + hl(l.title, q) + ' ↗</a>'
+      + '<div class="lurl">' + esc(l.url) + '</div>'
+      + (l.description ? '<div class="ldesc">' + hl(l.description, q) + '</div>' : '') + '</div>'
+      + '<div class="lbtns"><a class="btn btn-primary btn-sm" href="' + esc(l.url) + '" target="_blank" rel="noopener">Open</a>'
+      + '<button class="btn btn-quiet btn-sm" onclick="labLinkForm(\'' + l.id + '\')">Edit</button>'
+      + (admin || l.addedBy === me ? '<button class="btn btn-white btn-sm" onclick="labLinkDelete(\'' + l.id + '\')">Delete</button>' : '')
+      + '</div></div>').join('')
+    : '<div class="emptymsg">' + (list.length ? 'No links match "' + esc(q) + '".' : 'No lab links yet — press “+ Add link”.') + '</div>';
+}
+async function labLinkForm(id){
+  const l = id ? (D.labLinks || []).find(x => x.id === id) : {};
+  if(id && !l) return;
+  const r = await ask({ title: id ? 'Edit link' : 'Add a lab link', okText: id ? 'Save' : 'Add link',
+    fields:[
+      { id:'title', label:'Name', value: l.title || '', required:true, placeholder:'e.g. Opus Pathology — Test Menu' },
+      { id:'url', label:'Link (web address)', value: l.url || '', required:true, placeholder:'https://…' },
+      { id:'description', label:'What is it for? (optional)', type:'textarea', value: l.description || '', placeholder:'e.g. Look up tube type and specimen requirements' }
+    ] });
+  if(!r) return;
+  const res = await act('labLinkSave', Object.assign({ id: id || '' }, r), id ? 'Saved.' : 'Link added.');
+  if(res){ D.labLinks = res.labLinks; renderLabLinks(); }
+}
+async function labLinkDelete(id){
+  const l = (D.labLinks || []).find(x => x.id === id); if(!l) return;
+  if(!await confirmBox('Delete ' + l.title + '?', 'This takes the link off the Lab Links page for everyone.', 'Delete', true)) return;
+  const res = await act('labLinkDelete', { id }, 'Deleted.');
+  if(res){ D.labLinks = res.labLinks; renderLabLinks(); }
+}
 /* =========================================================
    DIRECTORY — anyone can add or edit; search everything
    ========================================================= */
